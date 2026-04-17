@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Net Sharing Chat</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #e5ddd5;
+      margin: 0;
+    }
+
+    header {
+      background-color: #075E54;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 18px;
+    }
+
+    #chatBox {
+      height: 400px;
+      overflow-y: scroll;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .msg {
+      padding: 10px;
+      margin: 5px;
+      border-radius: 10px;
+      max-width: 60%;
+    }
+
+    .me {
+      background-color: #DCF8C6;
+      align-self: flex-end;
+    }
+
+    .other {
+      background-color: white;
+      align-self: flex-start;
+    }
+
+    .inputArea {
+      display: flex;
+      padding: 10px;
+      background: #ddd;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      padding: 10px;
+      background-color: #075E54;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+
+</head>
+<body>
+
+<header>Net Sharing Chat</header>
+
+<!-- Login -->
+<div style="text-align:center; margin:10px;">
+  <input type="text" id="username" placeholder="Enter name">
+  <button onclick="login()">Login</button>
+  <p id="welcome"></p>
+</div>
+
+<!-- Chat -->
+<div id="chatBox"></div>
+
+<!-- Input -->
+<div class="inputArea">
+  <input type="text" id="message" placeholder="Type message">
+  <button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+let user = "";
+
+// Login
+function login() {
+  user = document.getElementById("username").value;
+
+  if(user === "") {
+    alert("Enter name!");
+  } else {
+    localStorage.setItem("username", user);
+    document.getElementById("welcome").innerText = "Hi " + user;
+  }
+}
+
+// Load on start
+window.onload = function() {
+  let savedUser = localStorage.getItem("username");
+  if(savedUser) {
+    user = savedUser;
+    document.getElementById("welcome").innerText = "Hi " + user;
+  }
+
+  loadMessages();
+
+  // Auto refresh every 1 second (real-time feel)
+  setInterval(loadMessages, 1000);
+}
+
+// Send message
+function sendMessage() {
+  let msg = document.getElementById("message").value;
+  if(msg === "") return;
+
+  let chat = JSON.parse(localStorage.getItem("chat")) || [];
+
+  chat.push({ user: user, text: msg });
+
+  localStorage.setItem("chat", JSON.stringify(chat));
+
+  document.getElementById("message").value = "";
+
+  loadMessages();
+}
+
+// Load messages
+function loadMessages() {
+  let chat = JSON.parse(localStorage.getItem("chat")) || [];
+  let chatBox = document.getElementById("chatBox");
+  chatBox.innerHTML = "";
+
+  chat.forEach(function(m) {
+    let div = document.createElement("div");
+    div.classList.add("msg");
+
+    if(m.user === user) {
+      div.classList.add("me");
+    } else {
+      div.classList.add("other");
+    }
+
+    div.innerText = m.user + ": " + m.text;
+
+    chatBox.appendChild(div);
+  });
+
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+</script>
+
+</body>
+</html>
+  
